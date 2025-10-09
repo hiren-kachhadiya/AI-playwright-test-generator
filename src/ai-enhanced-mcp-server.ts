@@ -1092,9 +1092,9 @@ console.log('   AZURE_OPENAI_DEPLOYMENT:', process.env.AZURE_OPENAI_DEPLOYMENT |
 
 // Configuration - Hardcoded credentials (as requested)
 const azureConfig: AzureAIConfig = {
-  endpoint: 'https://openrouter.ai/api/v1',
-  apiKey: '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',
-  deploymentName: 'openai/gpt-4o',
+  endpoint: process.env.OPENAI_ENDPOINT,
+  apiKey: process.env.OPENAI_API_KEY,
+  deploymentName: process.env.OPENAI_DEPLOYMENT || 'gpt-4o',
   apiVersion: '2024-02-15-preview',
 };
 

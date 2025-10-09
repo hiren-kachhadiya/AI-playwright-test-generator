@@ -3,10 +3,10 @@ import OpenAI from 'openai';
 import { RecordedAction, TestSession } from './types.js';
 
 export interface AzureAIConfig {
-  endpoint: string;
-  apiKey: string;
-  deploymentName: string;
-  apiVersion?: string;
+  endpoint: any;
+  apiKey: any;
+  deploymentName: any;
+  apiVersion?: any;
 }
 
 export class AzureAIService {
@@ -15,14 +15,14 @@ export class AzureAIService {
 
   constructor(config: AzureAIConfig) {
     this.client = new OpenAI({
-      apiKey: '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',
-      baseURL: `https://openrouter.ai/api/v1`,
+      apiKey: process.env.OPENAI_API_KEY,
+      baseURL: `process.env.OPENAI_ENDPOINT`,
       defaultQuery: { 'api-version': '2024-02-15-preview' },
       defaultHeaders: {
-        'api-key': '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',
+        'api-key': process.env.OPENAI_API_KEY,
       },
     });
-    this.deploymentName = 'openai/gpt-4o';
+    this.deploymentName = process.env.OPENAI_DEPLOYMENT ? process.env.OPENAI_DEPLOYMENT : 'gpt-4o';
   }
 
 
