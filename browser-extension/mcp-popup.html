@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            width: 320px;
+            padding: 15px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 600;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .status.idle {
+            color: #e2e8f0;
+        }
+        
+        .status.recording {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fef2f2;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-primary {
+            background: rgba(34, 197, 94, 0.8);
+            color: white;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: rgba(34, 197, 94, 0.9);
+            transform: translateY(-1px);
+        }
+        
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.8);
+            color: white;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.9);
+            transform: translateY(-1px);
+        }
+        
+        .btn-ai {
+            background: rgba(147, 51, 234, 0.8);
+            color: white;
+            border: 1px solid rgba(147, 51, 234, 0.3);
+        }
+        
+        .btn-ai:hover:not(:disabled) {
+            background: rgba(147, 51, 234, 0.9);
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: rgba(71, 85, 105, 0.8);
+            color: white;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(71, 85, 105, 0.9);
+            transform: translateY(-1px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .action-count {
+            font-size: 14px;
+            color: #e2e8f0;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .ai-status {
+            font-size: 12px;
+            text-align: center;
+            margin: 8px 0;
+            padding: 6px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .ai-status.connected {
+            background: rgba(34, 197, 94, 0.2);
+            color: #bbf7d0;
+        }
+        
+        .ai-status.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fef3c7;
+        }
+        
+        .ai-status.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fecaca;
+        }
+        
+        .session-info {
+            font-size: 11px;
+            text-align: center;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            font-family: monospace;
+        }
+        
+        .ai-analysis {
+            font-size: 12px;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .ai-analysis.success {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: rgba(34, 197, 94, 0.3);
+            color: #bbf7d0;
+        }
+        
+        .controls {
+            margin-bottom: 15px;
+        }
+        
+        .ai-features {
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+        
+        .feature-label {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .info {
+            font-size: 11px;
+            color: #cbd5e1;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 6px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 MCP AI Recorder</h1>
+    </div>
+    
+    <div id="status" class="status idle">⭕ Not Recording</div>
+    <div id="actionCount" class="action-count">Actions: 0</div>
+    <div id="aiStatus" class="ai-status">🤖 AI Server: Checking...</div>
+    <div id="sessionInfo" class="session-info" style="display: none;">Session: None</div>
+    
+    <div class="controls">
+        <button id="startRecording" class="btn btn-primary">🚀 Start AI Recording</button>
+        <button id="stopRecording" class="btn btn-danger" style="display: none;">⏹️ Stop Recording</button>
+    </div>
+    
+    <div class="ai-features">
+        <div class="feature-label">🤖 AI-Powered Features</div>
+        
+        <button id="analyzeWithAI" class="btn btn-ai" disabled>🔍 Analyze Journey</button>
+        <button id="generateAITest" class="btn btn-ai" disabled>🎭 Generate AI Test</button>
+        <button id="optimizeSelectors" class="btn btn-secondary" disabled>🔧 Optimize Selectors</button>
+    </div>
+    
+    <div id="aiAnalysis" class="ai-analysis" style="display: none;"></div>
+    
+    <div class="info">
+        <strong>🤖 AI-Enhanced Recording:</strong><br>
+        1. Start AI recording with Azure OpenAI<br>
+        2. Perform actions - AI optimizes selectors<br>
+        3. Get real-time AI journey analysis<br>
+        4. Generate enhanced Playwright tests
+    </div>
+    
+    <script src="mcp-popup.js"></script>
+</body>
+</html>
+
+
