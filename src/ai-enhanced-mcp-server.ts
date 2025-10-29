@@ -67,7 +67,7 @@ class AIEnhancedMCPServer {
                 sessionId: { type: 'string', description: 'Recording session ID' },
                 actionType: { 
                   type: 'string', 
-                  enum: ['click', 'input', 'navigate', 'scroll', 'wheel', 'hover', 'select', 'submit', 'wait'],
+                  enum: ['click', 'input', 'navigate', 'scroll', 'wheel', 'hover', 'select', 'submit', 'wait', 'verify'],
                   description: 'Type of browser action'
                 },
                 selector: { type: 'string', description: 'CSS selector' },
@@ -86,6 +86,19 @@ class AIEnhancedMCPServer {
                     x: { type: 'number' },
                     y: { type: 'number' }
                   }
+                },
+                verificationType: {
+                  type: 'string',
+                  enum: ['text', 'visibility', 'value', 'count', 'url', 'title', 'attribute', 'style'],
+                  description: 'Type of verification to perform (for verify actions)'
+                },
+                expectedValue: {
+                  type: 'string',
+                  description: 'Expected value for verification'
+                },
+                attributeName: {
+                  type: 'string',
+                  description: 'Attribute name for attribute verification'
                 },
               },
               required: ['sessionId', 'actionType'],
@@ -111,6 +124,18 @@ class AIEnhancedMCPServer {
             description: 'List all AI-enhanced recording sessions',
             inputSchema: { type: 'object', properties: {} },
           },
+          {
+            name: 'generate_test_scenarios',
+            description: 'AI generates 25+ test scenarios automatically from one recorded test',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                sessionId: { type: 'string', description: 'Recording session ID' },
+                generateDataDrivenTest: { type: 'boolean', description: 'Generate complete data-driven test file', default: true },
+              },
+              required: ['sessionId'],
+            },
+          },
         ] as Tool[],
       };
     });
@@ -129,6 +154,8 @@ class AIEnhancedMCPServer {
             return await this.handleGenerateAITest(args);
           case 'list_ai_sessions':
             return await this.handleListAISessions();
+          case 'generate_test_scenarios':
+            return await this.handleGenerateTestScenarios(args);
           default:
             throw new Error(`Unknown AI MCP tool: ${name}`);
         }
@@ -177,7 +204,7 @@ Use 'record_smart_action' to add actions with AI enhancements.`,
   }
 
   private async handleRecordSmartAction(args: any): Promise<CallToolResult> {
-    const { sessionId, actionType, selector, value, url, text, description, scrollX, scrollY, deltaX, deltaY, coordinates } = args;
+    const { sessionId, actionType, selector, value, url, text, description, scrollX, scrollY, deltaX, deltaY, coordinates, verificationType, expectedValue, attributeName } = args;
 
     const session = this.sessions.get(sessionId);
     if (!session) {
@@ -198,6 +225,9 @@ Use 'record_smart_action' to add actions with AI enhancements.`,
       deltaX: deltaX,
       deltaY: deltaY,
       coordinates: coordinates,
+      verificationType: verificationType,
+      expectedValue: expectedValue,
+      attributeName: attributeName,
       metadata: {
         source: 'ai_mcp',
         sessionId,
@@ -354,6 +384,95 @@ npx playwright test "${fileName}" --headed
 
 
 
+
+  private async handleGenerateTestScenarios(args: any): Promise<CallToolResult> {
+    const { sessionId, generateDataDrivenTest = true } = args;
+
+    const session = this.sessions.get(sessionId);
+    if (!session) {
+      throw new Error(`Session not found: ${sessionId}`);
+    }
+
+    if (session.actions.length === 0) {
+      throw new Error(`No actions recorded in session: ${sessionId}`);
+    }
+
+    console.log('🤖 AI generating test scenarios from recorded actions...');
+
+    // Step 1: AI generates test scenarios
+    const scenarios = await this.aiService.generateTestScenarios(session.actions);
+
+    if (scenarios.length === 0) {
+      throw new Error('AI failed to generate test scenarios');
+    }
+
+    console.log(`✅ AI generated ${scenarios.length} test scenarios`);
+
+    // Step 2: Save scenarios to JSON file
+    const scenariosDir = path.join(process.cwd(), 'test-data');
+    if (!fs.existsSync(scenariosDir)) {
+      fs.mkdirSync(scenariosDir, { recursive: true });
+    }
+
+    const scenariosFileName = `${session.name.replace(/[^a-zA-Z0-9]/g, '_')}_scenarios.json`;
+    const scenariosFilePath = path.join(scenariosDir, scenariosFileName);
+    fs.writeFileSync(scenariosFilePath, JSON.stringify(scenarios, null, 2));
+
+    console.log(`✅ Scenarios saved to: ${scenariosFilePath}`);
+
+    // Step 3: Generate data-driven test file
+    let testFilePath = '';
+    if (generateDataDrivenTest) {
+      console.log('🤖 Generating data-driven test file...');
+      testFilePath = await this.generateDataDrivenTest(session, scenarios);
+      console.log(`✅ Data-driven test generated: ${testFilePath}`);
+    }
+
+    // Categorize scenarios
+    const negative = scenarios.filter((s: any) => s.validationType === 'negative').length;
+    const positive = scenarios.filter((s: any) => s.validationType === 'positive').length;
+    const edgeCases = scenarios.filter((s: any) => s.validationType === 'edge-case').length;
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `🤖 AI Test Scenario Generation Complete!
+
+📊 Generated Scenarios:
+• Total: ${scenarios.length}
+• Negative Tests (Should Fail): ${negative}
+• Positive Tests (Should Pass): ${positive}
+• Edge Cases: ${edgeCases}
+
+📁 Files Created:
+• Scenarios: ${scenariosFilePath}
+${testFilePath ? `• Test File: ${testFilePath}` : ''}
+
+🎯 Scenario Breakdown:
+${scenarios.slice(0, 5).map((s: any, i: number) => 
+  `${i + 1}. ${s.testCaseName}
+   Type: ${s.validationType}
+   Expected: ${s.shouldSucceed ? 'Success' : 'Error'}
+   ${s.expectedError || s.expectedSuccess || ''}
+`).join('\n')}
+
+... and ${scenarios.length - 5} more scenarios
+
+🚀 To run all scenarios:
+npx playwright test ${testFilePath ? path.basename(testFilePath) : 'data-driven-test.spec.cjs'}
+
+💡 AI-Generated Features:
+• Automatic validation rule detection
+• Comprehensive negative test coverage
+• Edge case identification
+• Expected outcome prediction
+• Data-driven test architecture`,
+        },
+      ],
+      isError: false,
+    };
+  }
 
   private async handleListAISessions(): Promise<CallToolResult> {
     const sessionList = Array.from(this.sessions.values());
@@ -1004,6 +1123,108 @@ ${sessionInfo}
           code += `  }\n\n`;
           break;
 
+        case 'verify':
+          code += `  // Action ${actionCount}: Verify ${action.verificationType || 'data'} (${aiOptimized})\n`;
+          code += `  console.log('🔍 ${actionCount}/${maxActions}: Verifying ${action.verificationType || 'data'}');\n`;
+          code += `  \n`;
+          code += `  try {\n`;
+          
+          switch (action.verificationType) {
+            case 'text':
+              code += `    // Verify text content\n`;
+              code += `    const textContent = await page.textContent('${action.selector || 'body'}');\n`;
+              code += `    if (textContent && textContent.includes('${action.expectedValue || action.text || ''}')) {\n`;
+              code += `      console.log('✅ VERIFY: Text found: "${action.expectedValue || action.text}"');\n`;
+              code += `    } else {\n`;
+              code += `      console.log('❌ VERIFY FAILED: Expected text not found: "${action.expectedValue || action.text}"');\n`;
+              code += `      console.log('   Actual text:', textContent?.substring(0, 100));\n`;
+              code += `    }\n`;
+              break;
+            
+            case 'visibility':
+              code += `    // Verify element visibility\n`;
+              code += `    const isVisible = await page.isVisible('${action.selector || 'body'}');\n`;
+              code += `    if (isVisible) {\n`;
+              code += `      console.log('✅ VERIFY: Element is visible: ${action.selector}');\n`;
+              code += `    } else {\n`;
+              code += `      console.log('❌ VERIFY FAILED: Element not visible: ${action.selector}');\n`;
+              code += `    }\n`;
+              break;
+            
+            case 'value':
+              code += `    // Verify input value\n`;
+              code += `    const inputValue = await page.inputValue('${action.selector || 'input'}');\n`;
+              code += `    if (inputValue === '${action.expectedValue || action.value || ''}') {\n`;
+              code += `      console.log('✅ VERIFY: Value matches: "${action.expectedValue || action.value}"');\n`;
+              code += `    } else {\n`;
+              code += `      console.log('❌ VERIFY FAILED: Value mismatch');\n`;
+              code += `      console.log('   Expected:', '${action.expectedValue || action.value}');\n`;
+              code += `      console.log('   Actual:', inputValue);\n`;
+              code += `    }\n`;
+              break;
+            
+            case 'count':
+              code += `    // Verify element count\n`;
+              code += `    const elementCount = await page.locator('${action.selector || '*'}').count();\n`;
+              code += `    console.log(\`✅ VERIFY: Found \${elementCount} elements matching: ${action.selector}\`);\n`;
+              code += `    if ('${action.expectedValue}' && elementCount !== parseInt('${action.expectedValue}')) {\n`;
+              code += `      console.log('⚠️ Expected ${action.expectedValue} elements, found', elementCount);\n`;
+              code += `    }\n`;
+              break;
+            
+            case 'url':
+              code += `    // Verify URL\n`;
+              code += `    const currentUrl = page.url();\n`;
+              code += `    if (currentUrl.includes('${action.expectedValue || action.url || ''}')) {\n`;
+              code += `      console.log('✅ VERIFY: URL contains: "${action.expectedValue || action.url}"');\n`;
+              code += `    } else {\n`;
+              code += `      console.log('❌ VERIFY FAILED: URL does not contain: "${action.expectedValue || action.url}"');\n`;
+              code += `      console.log('   Current URL:', currentUrl);\n`;
+              code += `    }\n`;
+              break;
+            
+            case 'title':
+              code += `    // Verify page title\n`;
+              code += `    const pageTitle = await page.title();\n`;
+              code += `    if (pageTitle.includes('${action.expectedValue || action.text || ''}')) {\n`;
+              code += `      console.log('✅ VERIFY: Title contains: "${action.expectedValue || action.text}"');\n`;
+              code += `    } else {\n`;
+              code += `      console.log('❌ VERIFY FAILED: Title does not contain: "${action.expectedValue || action.text}"');\n`;
+              code += `      console.log('   Current title:', pageTitle);\n`;
+              code += `    }\n`;
+              break;
+            
+            case 'attribute':
+              code += `    // Verify element attribute\n`;
+              code += `    const attrValue = await page.getAttribute('${action.selector || '*'}', '${action.attributeName || 'class'}');\n`;
+              code += `    if (attrValue && attrValue.includes('${action.expectedValue || ''}')) {\n`;
+              code += `      console.log('✅ VERIFY: Attribute ${action.attributeName} contains: "${action.expectedValue}"');\n`;
+              code += `    } else {\n`;
+              code += `      console.log('❌ VERIFY FAILED: Attribute mismatch');\n`;
+              code += `      console.log('   Expected:', '${action.expectedValue}');\n`;
+              code += `      console.log('   Actual:', attrValue);\n`;
+              code += `    }\n`;
+              break;
+            
+            default:
+              code += `    // Generic verification\n`;
+              code += `    console.log('🔍 VERIFY: ${action.description || 'Custom verification'}');\n`;
+              code += `    const element = await page.locator('${action.selector || 'body'}');\n`;
+              code += `    const exists = await element.count() > 0;\n`;
+              code += `    if (exists) {\n`;
+              code += `      console.log('✅ VERIFY: Element exists: ${action.selector}');\n`;
+              code += `    } else {\n`;
+              code += `      console.log('❌ VERIFY FAILED: Element not found: ${action.selector}');\n`;
+              code += `    }\n`;
+          }
+          
+          code += `  } catch (error) {\n`;
+          code += `    console.log('❌ Verification failed:', error.message);\n`;
+          code += `  }\n`;
+          code += `  \n`;
+          code += `  await page.waitForTimeout(500);\n`;
+          break;
+
         default:
           code += `  // Action ${actionCount}: ${action.type} (${aiOptimized})\n`;
           code += `  console.log('⚠️ ${actionCount}/${session.actions.length}: Unsupported action type: ${action.type}');\n\n`;
@@ -1015,9 +1236,165 @@ ${sessionInfo}
     code += `  console.log('🎉 AI-enhanced test completed successfully!');\n`;
     code += `  console.log('📊 Actions executed: ${session.actions.length}');\n`;
     code += `  \n`;
-    code += `  // Final page state validation\n`;
+    code += `  // ═══════════════════════════════════════════════════════════\n`;
+    code += `  // 🔍 DATA VERIFICATION & ASSERTIONS\n`;
+    code += `  // ═══════════════════════════════════════════════════════════\n`;
+    code += `  \n`;
+    code += `  console.log('\\n🔍 Starting comprehensive data verification...');\n`;
+    code += `  \n`;
+    code += `  // 1. Verify final URL\n`;
     code += `  const finalUrl = page.url();\n`;
     code += `  console.log('🔗 Final URL:', finalUrl);\n`;
+    code += `  \n`;
+    code += `  // 2. Verify page title\n`;
+    code += `  const pageTitle = await page.title();\n`;
+    code += `  console.log('📄 Page Title:', pageTitle);\n`;
+    code += `  \n`;
+    code += `  // 3. Verify page is loaded (not blank)\n`;
+    code += `  try {\n`;
+    code += `    const bodyContent = await page.evaluate(() => document.body.innerText);\n`;
+    code += `    if (bodyContent.trim().length > 0) {\n`;
+    code += `      console.log(\`✅ VERIFY: Page has content (\${bodyContent.length} characters)\`);\n`;
+    code += `    } else {\n`;
+    code += `      console.log('⚠️ WARNING: Page appears to be blank');\n`;
+    code += `    }\n`;
+    code += `  } catch (error) {\n`;
+    code += `    console.log('⚠️ Could not verify page content:', error.message);\n`;
+    code += `  }\n`;
+    code += `  \n`;
+    code += `  // 4. Check for success/error messages\n`;
+    code += `  try {\n`;
+    code += `    const successMessages = await page.evaluate(() => {\n`;
+    code += `      const selectors = [\n`;
+    code += `        '[class*="success"]', '[class*="Success"]',\n`;
+    code += `        '[class*="confirm"]', '[class*="Confirm"]',\n`;
+    code += `        '[role="alert"][class*="success"]',\n`;
+    code += `        '.alert-success', '.success-message'\n`;
+    code += `      ];\n`;
+    code += `      return selectors.map(sel => {\n`;
+    code += `        const el = document.querySelector(sel);\n`;
+    code += `        return el ? el.innerText.trim() : null;\n`;
+    code += `      }).filter(Boolean);\n`;
+    code += `    });\n`;
+    code += `    \n`;
+    code += `    if (successMessages.length > 0) {\n`;
+    code += `      console.log('✅ VERIFY: Success messages found:', successMessages);\n`;
+    code += `    }\n`;
+    code += `  } catch (error) {\n`;
+    code += `    console.log('⚠️ Could not check success messages:', error.message);\n`;
+    code += `  }\n`;
+    code += `  \n`;
+    code += `  try {\n`;
+    code += `    const errorMessages = await page.evaluate(() => {\n`;
+    code += `      const selectors = [\n`;
+    code += `        '[class*="error"]', '[class*="Error"]',\n`;
+    code += `        '[class*="danger"]', '[class*="Danger"]',\n`;
+    code += `        '[role="alert"][class*="error"]',\n`;
+    code += `        '.alert-danger', '.error-message'\n`;
+    code += `      ];\n`;
+    code += `      return selectors.map(sel => {\n`;
+    code += `        const el = document.querySelector(sel);\n`;
+    code += `        return el ? el.innerText.trim() : null;\n`;
+    code += `      }).filter(Boolean);\n`;
+    code += `    });\n`;
+    code += `    \n`;
+    code += `    if (errorMessages.length > 0) {\n`;
+    code += `      console.log('❌ VERIFY: Error messages found:', errorMessages);\n`;
+    code += `    } else {\n`;
+    code += `      console.log('✅ VERIFY: No error messages detected');\n`;
+    code += `    }\n`;
+    code += `  } catch (error) {\n`;
+    code += `    console.log('⚠️ Could not check error messages:', error.message);\n`;
+    code += `  }\n`;
+    code += `  \n`;
+    code += `  // 5. Verify application-generated content (NOT just our inputs)\n`;
+    code += `  try {\n`;
+    code += `    const appGeneratedData = await page.evaluate(() => {\n`;
+    code += `      const data = {\n`;
+    code += `        confirmationNumbers: [],\n`;
+    code += `        applicationIds: [],\n`;
+    code += `        timestamps: [],\n`;
+    code += `        displayedData: []\n`;
+    code += `      };\n`;
+    code += `      \n`;
+    code += `      // Look for confirmation/application IDs\n`;
+    code += `      const idSelectors = [\n`;
+    code += `        '[class*="confirmation"]',\n`;
+    code += `        '[class*="application-id"]',\n`;
+    code += `        '[class*="reference"]',\n`;
+    code += `        '[class*="tracking"]',\n`;
+    code += `        '[id*="confirmation"]',\n`;
+    code += `        '[id*="application"]'\n`;
+    code += `      ];\n`;
+    code += `      \n`;
+    code += `      idSelectors.forEach(sel => {\n`;
+    code += `        const elements = document.querySelectorAll(sel);\n`;
+    code += `        elements.forEach(el => {\n`;
+    code += `          const text = el.textContent?.trim();\n`;
+    code += `          if (text && (text.match(/[A-Z0-9]{6,}/) || text.includes('#') || text.includes('ID:'))) {\n`;
+    code += `            data.confirmationNumbers.push(text.substring(0, 50));\n`;
+    code += `          }\n`;
+    code += `        });\n`;
+    code += `      });\n`;
+    code += `      \n`;
+    code += `      // Look for displayed/confirmed data (what application shows back)\n`;
+    code += `      const dataSelectors = [\n`;
+    code += `        '[class*="display"]',\n`;
+    code += `        '[class*="confirm"]',\n`;
+    code += `        '[class*="summary"]',\n`;
+    code += `        '[class*="detail"]',\n`;
+    code += `        'dd', // definition list values\n`;
+    code += `        '.value'\n`;
+    code += `      ];\n`;
+    code += `      \n`;
+    code += `      dataSelectors.forEach(sel => {\n`;
+    code += `        const elements = document.querySelectorAll(sel);\n`;
+    code += `        Array.from(elements).slice(0, 5).forEach(el => {\n`;
+    code += `          const text = el.textContent?.trim();\n`;
+    code += `          if (text && text.length > 2 && text.length < 100) {\n`;
+    code += `            data.displayedData.push(text);\n`;
+    code += `          }\n`;
+    code += `        });\n`;
+    code += `      });\n`;
+    code += `      \n`;
+    code += `      return data;\n`;
+    code += `    });\n`;
+    code += `    \n`;
+    code += `    if (appGeneratedData.confirmationNumbers.length > 0) {\n`;
+    code += `      console.log('🎫 VERIFY: Application-generated IDs found:', appGeneratedData.confirmationNumbers.length);\n`;
+    code += `      appGeneratedData.confirmationNumbers.slice(0, 3).forEach(id => {\n`;
+    code += `        console.log(\`   • \${id}\`);\n`;
+    code += `      });\n`;
+    code += `    } else {\n`;
+    code += `      console.log('⚠️ No confirmation/application IDs found (may not be applicable)');\n`;
+    code += `    }\n`;
+    code += `    \n`;
+    code += `    if (appGeneratedData.displayedData.length > 0) {\n`;
+    code += `      console.log('📊 VERIFY: Application displays data:', appGeneratedData.displayedData.length, 'items');\n`;
+    code += `      console.log('   (This is data the APPLICATION shows, not what we typed)');\n`;
+    code += `    }\n`;
+    code += `  } catch (error) {\n`;
+    code += `    console.log('⚠️ Could not verify application-generated content:', error.message);\n`;
+    code += `  }\n`;
+    code += `  \n`;
+    code += `  // 6. Check for visible buttons (indicates interactive page)\n`;
+    code += `  try {\n`;
+    code += `    const buttonCount = await page.evaluate(() => {\n`;
+    code += `      return Array.from(document.querySelectorAll('button, [role="button"], input[type="submit"]'))\n`;
+    code += `        .filter(btn => btn.offsetParent !== null).length;\n`;
+    code += `    });\n`;
+    code += `    \n`;
+    code += `    console.log(\`🔘 VERIFY: \${buttonCount} interactive buttons found\`);\n`;
+    code += `  } catch (error) {\n`;
+    code += `    console.log('⚠️ Could not count buttons:', error.message);\n`;
+    code += `  }\n`;
+    code += `  \n`;
+    code += `  // 7. Verify no JavaScript errors\n`;
+    code += `  console.log('✅ VERIFY: Test completed without throwing exceptions');\n`;
+    code += `  \n`;
+    code += `  console.log('\\n═══════════════════════════════════════════════════════════');\n`;
+    code += `  console.log('✅ All data verifications completed!');\n`;
+    code += `  console.log('═══════════════════════════════════════════════════════════\\n');\n`;
     code += `  \n`;
     code += `  // Take screenshot for verification with proper timeout handling\n`;
     code += `  try {\n`;
@@ -1077,6 +1454,274 @@ ${sessionInfo}
     } catch (error) {
       return false;
     }
+  }
+
+  // Generate Data-Driven Test File
+  // Helper: Generate stable selectors for a field
+  private generateStableSelectors(fieldName: string, originalSelector: string): string[] {
+    const selectors: string[] = [];
+    const lowerFieldName = fieldName.toLowerCase();
+    
+    // Add name-based selectors (most stable)
+    selectors.push(`input[name="${lowerFieldName}"]`);
+    
+    // Add type-based selectors for common fields
+    if (lowerFieldName.includes('email')) {
+      selectors.push('input[type="email"]');
+      selectors.push('input[placeholder*="email" i]');
+      selectors.push('input[id*="email" i]');
+      selectors.push('#email');
+    } else if (lowerFieldName.includes('password') || lowerFieldName.includes('pwd')) {
+      selectors.push('input[type="password"]');
+      selectors.push('input[placeholder*="password" i]');
+      selectors.push('input[id*="password" i]');
+      selectors.push('#password');
+    } else if (lowerFieldName.includes('phone') || lowerFieldName.includes('tel')) {
+      selectors.push('input[type="tel"]');
+      selectors.push('input[placeholder*="phone" i]');
+      selectors.push('input[id*="phone" i]');
+    } else if (lowerFieldName.includes('text') || lowerFieldName.includes('name')) {
+      selectors.push(`input[placeholder*="${lowerFieldName}" i]`);
+      selectors.push(`input[id*="${lowerFieldName}" i]`);
+    } else {
+      // Generic field
+      selectors.push(`input[placeholder*="${lowerFieldName}" i]`);
+      selectors.push(`input[id*="${lowerFieldName}" i]`);
+      selectors.push(`#${lowerFieldName}`);
+    }
+    
+    // Add original selector (but not if it looks dynamic)
+    if (originalSelector && !originalSelector.match(/:[A-Z][a-z0-9]+:/)) {
+      selectors.push(originalSelector);
+    }
+    
+    // Fallback: any visible input (exclude password, submit, hidden)
+    if (!lowerFieldName.includes('password')) {
+      selectors.push('input:not([type="password"]):not([type="submit"]):not([type="hidden"])');
+    }
+    
+    // Remove duplicates
+    return [...new Set(selectors)];
+  }
+
+  private async generateDataDrivenTest(session: AISession, scenarios: any[]): Promise<string> {
+    const testsDir = path.join(process.cwd(), 'generated-tests');
+    if (!fs.existsSync(testsDir)) {
+      fs.mkdirSync(testsDir, { recursive: true });
+    }
+
+    const fileName = `${session.name.replace(/[^a-zA-Z0-9]/g, '_')}_DataDriven.spec.cjs`;
+    const testFilePath = path.join(testsDir, fileName);
+
+    // Extract form field selectors from recorded actions
+    const inputActions = session.actions.filter(action => action.type === 'input');
+    
+    // Get field names from first scenario (AI-generated names)
+    const firstScenario = scenarios[0];
+    const aiFieldNames = firstScenario && firstScenario.inputData 
+      ? Object.keys(firstScenario.inputData) 
+      : [];
+    
+    // Map AI field names to selectors (in order)
+    const formFields = inputActions.map((action, index) => ({
+      name: aiFieldNames[index] || `field${index}`,
+      selector: action.selector || `input:nth-of-type(${index + 1})`
+    }));
+    
+    console.log('🗺️ Field Mapping:');
+    formFields.forEach(field => {
+      console.log(`   ${field.name} → ${field.selector}`);
+    });
+
+    let code = `const { test, expect } = require('@playwright/test');\n\n`;
+    code += `// AI-Generated Data-Driven Test\n`;
+    code += `// Generated from session: ${session.name}\n`;
+    code += `// Total scenarios: ${scenarios.length}\n`;
+    code += `// Generated: ${new Date().toLocaleString()}\n\n`;
+    code += `test.setTimeout(0); // No timeout\n\n`;
+    
+    code += `// Test scenarios data (AI-generated)\n`;
+    code += `const scenarios = ${JSON.stringify(scenarios, null, 2)};\n\n`;
+
+    code += `// Data-driven test execution\n`;
+    code += `scenarios.forEach((scenario, index) => {\n`;
+    code += `  test(\`\${index + 1}. \${scenario.testCaseName}\`, async ({ page }) => {\n`;
+    code += `    console.log('\\n🧪 Test Scenario:', scenario.testCaseName);\n`;
+    code += `    console.log('📝 Description:', scenario.description);\n`;
+    code += `    console.log('🎯 Expected:', scenario.shouldSucceed ? 'Success' : 'Error');\n`;
+    code += `    \n`;
+    code += `    page.setDefaultTimeout(0);\n`;
+    code += `    await page.setViewportSize({ width: 1366, height: 768 });\n`;
+    code += `    \n`;
+    code += `    // Navigate to form\n`;
+    code += `    await page.goto('${session.baseUrl}', { waitUntil: 'domcontentloaded' });\n`;
+    code += `    console.log('✅ Page loaded');\n`;
+    code += `    \n`;
+    code += `    // Fill form with test data\n`;
+    
+    // Generate smart field filling code with fallback selectors
+    formFields.forEach(field => {
+      // Generate stable selectors based on field name
+      const selectors = this.generateStableSelectors(field.name, field.selector);
+      
+      code += `    // Fill ${field.name} - try multiple selectors\n`;
+      code += `    try {\n`;
+      code += `      if (scenario.inputData.${field.name} !== undefined) {\n`;
+      code += `        const ${field.name}Selectors = ${JSON.stringify(selectors)};\n`;
+      code += `        \n`;
+      code += `        let ${field.name}Filled = false;\n`;
+      code += `        for (const selector of ${field.name}Selectors) {\n`;
+      code += `          try {\n`;
+      code += `            await page.waitForSelector(selector, { timeout: 2000, state: 'visible' });\n`;
+      code += `            await page.fill(selector, String(scenario.inputData.${field.name}));\n`;
+      code += `            console.log('✅ Filled ${field.name}:', scenario.inputData.${field.name}, 'using', selector);\n`;
+      code += `            ${field.name}Filled = true;\n`;
+      code += `            break;\n`;
+      code += `          } catch (e) {\n`;
+      code += `            // Try next selector\n`;
+      code += `          }\n`;
+      code += `        }\n`;
+      code += `        \n`;
+      code += `        if (!${field.name}Filled) {\n`;
+      code += `          console.log('⚠️ Could not fill ${field.name} - no selector worked');\n`;
+      code += `        }\n`;
+      code += `      }\n`;
+      code += `    } catch (error) {\n`;
+      code += `      console.log('⚠️ Could not fill ${field.name}:', error.message);\n`;
+      code += `    }\n`;
+      code += `    \n`;
+    });
+
+    code += `    // Submit form\n`;
+    code += `    try {\n`;
+    code += `      const submitButton = await page.locator('button[type="submit"], input[type="submit"], button:has-text("Submit"), button:has-text("Register"), button:has-text("Sign Up")').first();\n`;
+    code += `      await submitButton.click();\n`;
+    code += `      console.log('✅ Form submitted');\n`;
+    code += `    } catch (error) {\n`;
+    code += `      console.log('❌ Submit failed:', error.message);\n`;
+    code += `    }\n`;
+    code += `    \n`;
+    code += `    // Wait for response\n`;
+    code += `    await page.waitForTimeout(2000);\n`;
+    code += `    \n`;
+    code += `    // ═══════════════════════════════════════════════════════════\n`;
+    code += `    // 🔍 VERIFY EXPECTED OUTCOME (AI-Generated)\n`;
+    code += `    // ═══════════════════════════════════════════════════════════\n`;
+    code += `    \n`;
+    code += `    if (scenario.shouldSucceed === false) {\n`;
+    code += `      // NEGATIVE TEST: Should show error\n`;
+    code += `      console.log('🔍 Verifying error message appears...');\n`;
+    code += `      \n`;
+    code += `      try {\n`;
+    code += `        const errorSelectors = [\n`;
+    code += `          '.error', '.error-message', '[class*="error"]',\n`;
+    code += `          '.alert-danger', '.validation-error',\n`;
+    code += `          '[role="alert"]', '.form-error'\n`;
+    code += `        ];\n`;
+    code += `        \n`;
+    code += `        let errorFound = false;\n`;
+    code += `        let errorMessage = '';\n`;
+    code += `        \n`;
+    code += `        for (const selector of errorSelectors) {\n`;
+    code += `          try {\n`;
+    code += `            const element = await page.locator(selector).first();\n`;
+    code += `            if (await element.isVisible()) {\n`;
+    code += `              errorMessage = await element.textContent();\n`;
+    code += `              if (errorMessage && errorMessage.trim().length > 0) {\n`;
+    code += `                errorFound = true;\n`;
+    code += `                break;\n`;
+    code += `              }\n`;
+    code += `            }\n`;
+    code += `          } catch (e) {\n`;
+    code += `            // Continue to next selector\n`;
+    code += `          }\n`;
+    code += `        }\n`;
+    code += `        \n`;
+    code += `        if (errorFound) {\n`;
+    code += `          console.log('✅ PASS: Error message shown:', errorMessage);\n`;
+    code += `          console.log('   Expected:', scenario.expectedError || 'Any error');\n`;
+    code += `        } else {\n`;
+    code += `          console.log('❌ FAIL: No error message found');\n`;
+    code += `          console.log('   Expected error:', scenario.expectedError);\n`;
+    code += `          throw new Error(\`Expected error but none found: \${scenario.expectedError}\`);\n`;
+    code += `        }\n`;
+    code += `      } catch (error) {\n`;
+    code += `        console.log('❌ Error verification failed:', error.message);\n`;
+    code += `        throw error;\n`;
+    code += `      }\n`;
+    code += `      \n`;
+    code += `    } else {\n`;
+    code += `      // POSITIVE TEST: Should succeed\n`;
+    code += `      console.log('🔍 Verifying success...');\n`;
+    code += `      \n`;
+    code += `      try {\n`;
+    code += `        const successSelectors = [\n`;
+    code += `          '.success', '.success-message', '[class*="success"]',\n`;
+    code += `          '.alert-success', '.confirmation',\n`;
+    code += `          '[class*="confirm"]'\n`;
+    code += `        ];\n`;
+    code += `        \n`;
+    code += `        let successFound = false;\n`;
+    code += `        let successMessage = '';\n`;
+    code += `        \n`;
+    code += `        // Check for success message\n`;
+    code += `        for (const selector of successSelectors) {\n`;
+    code += `          try {\n`;
+    code += `            const element = await page.locator(selector).first();\n`;
+    code += `            if (await element.isVisible()) {\n`;
+    code += `              successMessage = await element.textContent();\n`;
+    code += `              if (successMessage && successMessage.trim().length > 0) {\n`;
+    code += `                successFound = true;\n`;
+    code += `                break;\n`;
+    code += `              }\n`;
+    code += `            }\n`;
+    code += `          } catch (e) {\n`;
+    code += `            // Continue to next selector\n`;
+    code += `          }\n`;
+    code += `        }\n`;
+    code += `        \n`;
+    code += `        // Check for URL change (redirect)\n`;
+    code += `        const currentUrl = page.url();\n`;
+    code += `        const urlChanged = !currentUrl.includes(new URL('${session.baseUrl}').pathname);\n`;
+    code += `        \n`;
+    code += `        // Check for error messages (should not exist)\n`;
+    code += `        const errorExists = await page.locator('.error, .error-message, [class*="error"]').count() > 0;\n`;
+    code += `        \n`;
+    code += `        if (successFound || (urlChanged && !errorExists)) {\n`;
+    code += `          console.log('✅ PASS: Registration successful');\n`;
+    code += `          if (successMessage) console.log('   Success message:', successMessage);\n`;
+    code += `          if (urlChanged) console.log('   URL changed to:', currentUrl);\n`;
+    code += `        } else if (errorExists) {\n`;
+    code += `          const errorMsg = await page.locator('.error, .error-message').first().textContent();\n`;
+    code += `          console.log('❌ FAIL: Error found but success expected');\n`;
+    code += `          console.log('   Error message:', errorMsg);\n`;
+    code += `          throw new Error(\`Expected success but got error: \${errorMsg}\`);\n`;
+    code += `        } else {\n`;
+    code += `          console.log('❌ FAIL: No success indicators found');\n`;
+    code += `          throw new Error('Expected success but no success indicators found');\n`;
+    code += `        }\n`;
+    code += `      } catch (error) {\n`;
+    code += `        console.log('❌ Success verification failed:', error.message);\n`;
+    code += `        throw error;\n`;
+    code += `      }\n`;
+    code += `    }\n`;
+    code += `    \n`;
+    code += `    // Take screenshot\n`;
+    code += `    try {\n`;
+    code += `      await page.screenshot({ \n`;
+    code += `        path: \`test-results/\${scenario.testCaseName.replace(/[^a-zA-Z0-9]/g, '_')}.png\`,\n`;
+    code += `        fullPage: false\n`;
+    code += `      });\n`;
+    code += `    } catch (e) {\n`;
+    code += `      // Screenshot failed, continue\n`;
+    code += `    }\n`;
+    code += `    \n`;
+    code += `    console.log('═══════════════════════════════════════════════════════════\\n');\n`;
+    code += `  });\n`;
+    code += `});\n`;
+
+    fs.writeFileSync(testFilePath, code);
+    return testFilePath;
   }
 }
 

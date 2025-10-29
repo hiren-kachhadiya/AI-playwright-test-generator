@@ -1,0 +1,493 @@
+{
+  "config": {
+    "configFile": "D:\\mcp-pwgen\\playwright.config.ts",
+    "rootDir": "D:/mcp-pwgen/generated-tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "playwright-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "D:/mcp-pwgen/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/mcp-pwgen/generated-tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.js",
+          "**/*.spec.ts",
+          "**/*.spec.cjs",
+          "**/*.test.js",
+          "**/*.test.ts",
+          "**/*.test.cjs"
+        ],
+        "timeout": 0
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.55.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "AI_Enhanced_Test_AI_Enhanced.spec.cjs",
+      "file": "AI_Enhanced_Test_AI_Enhanced.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AI_Enhanced_Test",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 0,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20184,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "🤖 Starting AI-enhanced test: AI_Enhanced_Test\n"
+                    },
+                    {
+                      "text": "📊 Total actions: 14\n"
+                    },
+                    {
+                      "text": "🤖 Page loaded successfully: https://dev.shiplo.com/login\n"
+                    },
+                    {
+                      "text": "🖱️ 1/14: Hovering over .p-2\n"
+                    },
+                    {
+                      "text": "✅ Hover successful on: .p-2\n"
+                    },
+                    {
+                      "text": "🖱️ 2/14: Hovering over .h-screen\n"
+                    },
+                    {
+                      "text": "✅ Hover successful on: .h-screen\n"
+                    },
+                    {
+                      "text": "🎯 3/14: Click on .h-[563px]\n"
+                    },
+                    {
+                      "text": "🔍 DEBUG: Checking page elements for action 3\n"
+                    },
+                    {
+                      "text": "🔍 DEBUG: Found elements: {\n  \"buttons\": [\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Start for free\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 rounded-md border-none bg-primary text-primary-contrast hover:bg-primary-hover h-9 px-6 py-2\",\n      \"id\": \"\",\n      \"type\": \"submit\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"absolute right-3 top-1/2 -translate-y-1/2 text-foreground-muted\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"peer h-4 w-4 shrink-0 rounded-sm border border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-contrast\",\n      \"id\": \":R1ecpjtt7mkq:-form-item\",\n      \"type\": \"button\",\n      \"dataAttrs\": {\n        \"data-state\": \"unchecked\"\n      }\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Forgot Password?\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-auto font-normal hover:text-primary-hover hover:underline sm:h-auto sm:p-0 p-0 text-[#2DA1CB] underline\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Sign in\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 sm:h-9 sm:px-3 border-none bg-primary text-primary-contrast hover:bg-primary-hover w-full text-lg font-medium\",\n      \"id\": \"\",\n      \"type\": \"submit\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Sign up\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-auto p-0 font-normal hover:text-primary-hover hover:underline sm:h-auto sm:p-0 text-link underline\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"absolute right-3 top-1/2 -translate-y-1/2 text-foreground-muted\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"peer h-4 w-4 shrink-0 rounded-sm border border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-contrast\",\n      \"id\": \":Rbj6jtt7mkq:-form-item\",\n      \"type\": \"button\",\n      \"dataAttrs\": {\n        \"data-state\": \"unchecked\"\n      }\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Forgot Password?\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-auto font-normal hover:text-primary-hover hover:underline sm:h-auto sm:p-0 p-0 text-[#2DA1CB] underline\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Sign in\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 sm:h-9 sm:px-3 border-none bg-primary text-primary-contrast hover:bg-primary-hover w-full text-lg font-medium\",\n      \"id\": \"\",\n      \"type\": \"submit\",\n      \"dataAttrs\": {}\n    }\n  ],\n  \"relevantDivs\": []\n}\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: .h-[563px]\n"
+                    },
+                    {
+                      "text": "⚠️ Selector failed: .h-[563px] Error: locator.count: SyntaxError: Failed to execute 'querySelectorAll' on 'Document': '.h-[563px]' is not a valid selector.\n    at query (<anonymous>:5031:41)\n    at <anonymous>:5041:7\n    at SelectorEvaluatorImpl._cached (<anonymous>:4818:20)\n    at SelectorEvaluatorImpl._queryCSS (<anonymous>:5028:17)\n    at SelectorEvaluatorImpl._querySimple (<anonymous>:4908:19)\n    at <anonymous>:4856:29\n    at SelectorEvaluatorImpl._cached (<anonymous>:4818:20)\n    at SelectorEvaluatorImpl.query (<anonymous>:4849:19)\n    at Object.query (<anonymous>:5063:44)\n    at <anonymous>:5021:21\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: text=\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\"\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"text=\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\"\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: text=\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\"\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: button:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"button:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: button:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: a:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"a:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: a:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: span:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"span:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: span:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: div:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"div:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: div:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: [role=\"button\"]:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"[role=\"button\"]:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: [role=\"button\"]:has-text(\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\")\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: [aria-label=\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\"]\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"[aria-label=\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\"]\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: [aria-label=\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\"]\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: [title=\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\"]\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"[title=\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\"]\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: [title=\"Welcome Back!Sign in to continueEmailPasswordRemember PasswordForgot Password?Sign inToggle theme Do\"]\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: [data-fabric-component=\"Button\"]\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"[data-fabric-component=\"Button\"]\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: [data-fabric-component=\"Button\"]\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: [data-fabric-component=\"IconV2\"]\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"[data-fabric-component=\"IconV2\"]\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: [data-fabric-component=\"IconV2\"]\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: .fabric-1ou0vao-Button-content\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \".fabric-1ou0vao-Button-content\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: .fabric-1ou0vao-Button-content\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: .fabric-bhmyx3-actions\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \".fabric-bhmyx3-actions\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: .fabric-bhmyx3-actions\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: button[type=\"button\"]\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"button[type=\"button\"]\": \u001b[33m8\u001b[39m\n"
+                    },
+                    {
+                      "text": "🔍 Element info: null\n"
+                    },
+                    {
+                      "text": "✅ Click successful with selector: button[type=\"button\"]\n"
+                    },
+                    {
+                      "text": "🖱️ 4/14: Hovering over .p-2\n"
+                    },
+                    {
+                      "text": "✅ Hover successful on: .p-2\n"
+                    },
+                    {
+                      "text": "🎯 5/14: Click on #:R6cpjtt7mkq:-form-item\n"
+                    },
+                    {
+                      "text": "🔍 DEBUG: Checking page elements for action 5\n"
+                    },
+                    {
+                      "text": "🔍 DEBUG: Found elements: {\n  \"buttons\": [\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Start for free\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 rounded-md border-none bg-primary text-primary-contrast hover:bg-primary-hover h-9 px-6 py-2\",\n      \"id\": \"\",\n      \"type\": \"submit\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"absolute right-3 top-1/2 -translate-y-1/2 text-foreground-muted\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"peer h-4 w-4 shrink-0 rounded-sm border border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-contrast\",\n      \"id\": \":R1ecpjtt7mkq:-form-item\",\n      \"type\": \"button\",\n      \"dataAttrs\": {\n        \"data-state\": \"unchecked\"\n      }\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Forgot Password?\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-auto font-normal hover:text-primary-hover hover:underline sm:h-auto sm:p-0 p-0 text-[#2DA1CB] underline\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Sign in\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 sm:h-9 sm:px-3 border-none bg-primary text-primary-contrast hover:bg-primary-hover w-full text-lg font-medium\",\n      \"id\": \"\",\n      \"type\": \"submit\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Toggle theme\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 size-10 sm:size-9 hover:bg-hover relative\",\n      \"id\": \"\",\n      \"type\": \"submit\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Sign up\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-auto p-0 font-normal hover:text-primary-hover hover:underline sm:h-auto sm:p-0 text-link underline\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"absolute right-3 top-1/2 -translate-y-1/2 text-foreground-muted\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"peer h-4 w-4 shrink-0 rounded-sm border border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-contrast\",\n      \"id\": \":Rbj6jtt7mkq:-form-item\",\n      \"type\": \"button\",\n      \"dataAttrs\": {\n        \"data-state\": \"unchecked\"\n      }\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Forgot Password?\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-auto font-normal hover:text-primary-hover hover:underline sm:h-auto sm:p-0 p-0 text-[#2DA1CB] underline\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    }\n  ],\n  \"relevantDivs\": []\n}\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: #:R6cpjtt7mkq:-form-item\n"
+                    },
+                    {
+                      "text": "⚠️ Selector failed: #:R6cpjtt7mkq:-form-item Error: locator.count: Unexpected token \"#\" while parsing css selector \"#:R6cpjtt7mkq:-form-item\". Did you mean to CSS.escape it?\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: [data-fabric-component=\"Button\"]\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"[data-fabric-component=\"Button\"]\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: [data-fabric-component=\"Button\"]\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: [data-fabric-component=\"IconV2\"]\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"[data-fabric-component=\"IconV2\"]\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: [data-fabric-component=\"IconV2\"]\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: .fabric-1ou0vao-Button-content\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \".fabric-1ou0vao-Button-content\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: .fabric-1ou0vao-Button-content\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: .fabric-bhmyx3-actions\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \".fabric-bhmyx3-actions\": \u001b[33m0\u001b[39m\n"
+                    },
+                    {
+                      "text": "⚠️ No elements found with selector: .fabric-bhmyx3-actions\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: button[type=\"button\"]\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"button[type=\"button\"]\": \u001b[33m8\u001b[39m\n"
+                    },
+                    {
+                      "text": "🔍 Element info: null\n"
+                    },
+                    {
+                      "text": "✅ Click successful with selector: button[type=\"button\"]\n"
+                    },
+                    {
+                      "text": "🖱️ 6/14: Hovering over .mb-10\n"
+                    },
+                    {
+                      "text": "✅ Hover successful on: .mb-10\n"
+                    },
+                    {
+                      "text": "⌨️ 7/14: Typing \"hirenkachhadiya108@gmail.com\"\n"
+                    },
+                    {
+                      "text": "🔍 Trying input selector (1/23): #:R6cpjtt7mkq:-form-item\n"
+                    },
+                    {
+                      "text": "❌ Input failed with selector: #:R6cpjtt7mkq:-form-item page.waitForSelector: Unexpected token \"#\" while parsing css selector \"#:R6cpjtt7mkq:-form-item\". Did you mean to CSS.escape it?\nCall log:\n\u001b[2m  - waiting for #:R6cpjtt7mkq:-form-item to be visible\u001b[22m\n\n"
+                    },
+                    {
+                      "text": "🔍 Trying input selector (2/23): input[name*=\"name\"]\n"
+                    },
+                    {
+                      "text": "❌ Input failed with selector: input[name*=\"name\"] page.waitForSelector: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[name*=\"name\"]') to be visible\u001b[22m\n\n"
+                    },
+                    {
+                      "text": "🔍 Trying input selector (3/23): input[name*=\"email\"]\n"
+                    },
+                    {
+                      "text": "⌨️ Text input typed: hirenkachhadiya108@gmail.com\n"
+                    },
+                    {
+                      "text": "✅ Input successful with selector: input[name*=\"email\"]\n"
+                    },
+                    {
+                      "text": "📝 Expected: hirenkachhadiya108@gmail.com | Actual: hirenkachhadiya108@gmail.com\n"
+                    },
+                    {
+                      "text": "⌨️ 8/14: Typing \"Hiren@test\"\n"
+                    },
+                    {
+                      "text": "🔍 Trying input selector (1/23): input[name=\"password\"]\n"
+                    },
+                    {
+                      "text": "⌨️ Text input typed: Hiren@test\n"
+                    },
+                    {
+                      "text": "✅ Input successful with selector: input[name=\"password\"]\n"
+                    },
+                    {
+                      "text": "📝 Expected: Hiren@test | Actual: Hiren@test\n"
+                    },
+                    {
+                      "text": "🖱️ 9/14: Hovering over div[data-form-item=\"true\"]\n"
+                    },
+                    {
+                      "text": "✅ Hover successful on: div[data-form-item=\"true\"]\n"
+                    },
+                    {
+                      "text": "🎯 10/14: Click on button:has-text(\"Sign in\")\n"
+                    },
+                    {
+                      "text": "🔍 DEBUG: Checking page elements for action 10\n"
+                    },
+                    {
+                      "text": "🔍 DEBUG: Found elements: {\n  \"buttons\": [\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Start for free\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 rounded-md border-none bg-primary text-primary-contrast hover:bg-primary-hover h-9 px-6 py-2\",\n      \"id\": \"\",\n      \"type\": \"submit\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"absolute right-3 top-1/2 -translate-y-1/2 text-foreground-muted\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"peer h-4 w-4 shrink-0 rounded-sm border border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-contrast\",\n      \"id\": \":R1ecpjtt7mkq:-form-item\",\n      \"type\": \"button\",\n      \"dataAttrs\": {\n        \"data-state\": \"unchecked\"\n      }\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Forgot Password?\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-auto font-normal hover:text-primary-hover hover:underline sm:h-auto sm:p-0 p-0 text-[#2DA1CB] underline\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Sign in\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 sm:h-9 sm:px-3 border-none bg-primary text-primary-contrast hover:bg-primary-hover w-full text-lg font-medium\",\n      \"id\": \"\",\n      \"type\": \"submit\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Toggle theme\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 size-10 sm:size-9 hover:bg-hover relative\",\n      \"id\": \"\",\n      \"type\": \"submit\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Sign up\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-auto p-0 font-normal hover:text-primary-hover hover:underline sm:h-auto sm:p-0 text-link underline\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"absolute right-3 top-1/2 -translate-y-1/2 text-foreground-muted\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"\",\n      \"classes\": \"peer h-4 w-4 shrink-0 rounded-sm border border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-contrast\",\n      \"id\": \":Rbj6jtt7mkq:-form-item\",\n      \"type\": \"button\",\n      \"dataAttrs\": {\n        \"data-state\": \"unchecked\"\n      }\n    },\n    {\n      \"tag\": \"BUTTON\",\n      \"text\": \"Forgot Password?\",\n      \"classes\": \"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-auto font-normal hover:text-primary-hover hover:underline sm:h-auto sm:p-0 p-0 text-[#2DA1CB] underline\",\n      \"id\": \"\",\n      \"type\": \"button\",\n      \"dataAttrs\": {}\n    }\n  ],\n  \"relevantDivs\": []\n}\n"
+                    },
+                    {
+                      "text": "🔍 Trying selector: button:has-text(\"Sign in\")\n"
+                    },
+                    {
+                      "text": "🔍 Elements found with selector \"button:has-text(\"Sign in\")\": \u001b[33m2\u001b[39m\n"
+                    },
+                    {
+                      "text": "🔍 Element info: {\"tag\":\"BUTTON\",\"text\":\"Sign in\",\"visible\":true,\"disabled\":false,\"classes\":\"inline-flex items-center justify-center whitespace-nowrap rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 sm:h-9 sm:px-3 border-none bg-primary text-primary-contrast hover:bg-primary-hover w-full text-lg font-medium\"}\n"
+                    },
+                    {
+                      "text": "✅ Click successful with selector: button:has-text(\"Sign in\")\n"
+                    },
+                    {
+                      "text": "📤 11/14: Submitting form div > form:nth-child(1)\n"
+                    },
+                    {
+                      "text": "✅ Form submission successful\n"
+                    },
+                    {
+                      "text": "🖱️ 12/14: Hovering over .mb-10\n"
+                    },
+                    {
+                      "text": "✅ Hover successful on: .mb-10\n"
+                    },
+                    {
+                      "text": "🖱️ 13/14: Hovering over .min-h-0\n"
+                    },
+                    {
+                      "text": "✅ Hover successful on: .min-h-0\n"
+                    },
+                    {
+                      "text": "🖱️ 14/14: Hovering over div > div:nth-child(1)\n"
+                    },
+                    {
+                      "text": "✅ Hover successful on: div > div:nth-child(1)\n"
+                    },
+                    {
+                      "text": "🎉 AI-enhanced test completed successfully!\n"
+                    },
+                    {
+                      "text": "📊 Actions executed: 14\n"
+                    },
+                    {
+                      "text": "\n🔍 Starting comprehensive data verification...\n"
+                    },
+                    {
+                      "text": "🔗 Final URL: https://dev.shiplo.com/onboarding\n"
+                    },
+                    {
+                      "text": "📄 Page Title: Shiplo\n"
+                    },
+                    {
+                      "text": "✅ VERIFY: Page has content (40 characters)\n"
+                    },
+                    {
+                      "text": "✅ VERIFY: No error messages detected\n"
+                    },
+                    {
+                      "text": "⚠️ No confirmation/application IDs found (may not be applicable)\n"
+                    },
+                    {
+                      "text": "🔘 VERIFY: 1 interactive buttons found\n"
+                    },
+                    {
+                      "text": "✅ VERIFY: Test completed without throwing exceptions\n"
+                    },
+                    {
+                      "text": "\n═══════════════════════════════════════════════════════════\n"
+                    },
+                    {
+                      "text": "✅ All data verifications completed!\n"
+                    },
+                    {
+                      "text": "═══════════════════════════════════════════════════════════\n\n"
+                    },
+                    {
+                      "text": "✅ Screenshot captured successfully\n"
+                    },
+                    {
+                      "text": "⚠️ Page closed, stopping test gracefully\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2025-10-29T06:17:09.533Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "dd923d26fa2bcdf978d3-c4731f858802d1e35ee7",
+          "file": "AI_Enhanced_Test_AI_Enhanced.spec.cjs",
+          "line": 10,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2025-10-29T06:17:08.040Z",
+    "duration": 22546.51,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

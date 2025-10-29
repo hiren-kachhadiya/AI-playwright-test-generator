@@ -1,7 +1,7 @@
 export interface RecordedAction {
   id: string;
   timestamp: number;
-  type: 'click' | 'input' | 'navigate' | 'wait' | 'scroll' | 'hover' | 'select' | 'wheel' | 'submit';
+  type: 'click' | 'input' | 'navigate' | 'wait' | 'scroll' | 'hover' | 'select' | 'wheel' | 'submit' | 'verify';
   selector?: string;
   value?: string;
   url?: string;
@@ -12,6 +12,10 @@ export interface RecordedAction {
   deltaY?: number;
   description?: string;
   text?: string;
+  // Verification-specific fields
+  verificationType?: 'text' | 'visibility' | 'value' | 'count' | 'url' | 'title' | 'attribute' | 'style';
+  expectedValue?: string;
+  attributeName?: string;
   metadata?: Record<string, any>;
 }
 
@@ -37,7 +41,7 @@ export interface TestCase {
 
 
 export interface ExtensionAction {
-  type: 'click' | 'input' | 'navigate' | 'submit' | 'select' | 'scroll' | 'wheel' | 'hover' | 'wait';
+  type: 'click' | 'input' | 'navigate' | 'submit' | 'select' | 'scroll' | 'wheel' | 'hover' | 'wait' | 'verify';
   selector?: string;
   value?: string;
   url?: string;
@@ -51,5 +55,18 @@ export interface ExtensionAction {
   selectedText?: string;
   coordinates?: { x: number; y: number };
   inputType?: string;
+  verificationType?: 'text' | 'visibility' | 'value' | 'count' | 'url' | 'title' | 'attribute' | 'style';
+  expectedValue?: string;
+  attributeName?: string;
+}
+
+export interface TestVariationScenario {
+  testCaseName: string;
+  description: string;
+  inputData: Record<string, string>;
+  shouldSucceed: boolean;
+  expectedError?: string;
+  expectedSuccess?: string;
+  validationType: 'negative' | 'positive' | 'edge-case';
 }
 

@@ -1,0 +1,112 @@
+[
+  {
+    "testCaseName": "Email is blank",
+    "description": "Test that blank email field shows error",
+    "inputData": {
+      "email": "",
+      "password": "Hiren@test"
+    },
+    "shouldSucceed": false,
+    "expectedError": "Email is required",
+    "validationType": "negative"
+  },
+  {
+    "testCaseName": "Password is blank",
+    "description": "Test that blank password field shows error",
+    "inputData": {
+      "email": "hirenkachhadiya108@gmail.com",
+      "password": ""
+    },
+    "shouldSucceed": false,
+    "expectedError": "Password is required",
+    "validationType": "negative"
+  },
+  {
+    "testCaseName": "Invalid email format",
+    "description": "Test that invalid email format shows error",
+    "inputData": {
+      "email": "hiren@com",
+      "password": "Hiren@test"
+    },
+    "shouldSucceed": false,
+    "expectedError": "Invalid email format",
+    "validationType": "negative"
+  },
+  {
+    "testCaseName": "Spaces in email",
+    "description": "Test that spaces in email show error",
+    "inputData": {
+      "email": "hiren kachhadiya108@gmail.com",
+      "password": "Hiren@test"
+    },
+    "shouldSucceed": false,
+    "expectedError": "Email cannot contain spaces",
+    "validationType": "negative"
+  },
+  {
+    "testCaseName": "Spaces in password",
+    "description": "Test that spaces in password show error",
+    "inputData": {
+      "email": "hirenkachhadiya108@gmail.com",
+      "password": "Hiren @test"
+    },
+    "shouldSucceed": false,
+    "expectedError": "Password cannot contain spaces",
+    "validationType": "negative"
+  },
+  {
+    "testCaseName": "Valid registration",
+    "description": "Test successful registration with valid data",
+    "inputData": {
+      "email": "hirenkachhadiya108@gmail.com",
+      "password": "Hiren@test"
+    },
+    "shouldSucceed": true,
+    "expectedSuccess": "Registration successful",
+    "validationType": "positive"
+  },
+  {
+    "testCaseName": "Valid email with special characters",
+    "description": "Test successful registration with special characters in email",
+    "inputData": {
+      "email": "hiren.kachhadiya+test@gmail.com",
+      "password": "Hiren@test"
+    },
+    "shouldSucceed": true,
+    "expectedSuccess": "Registration successful",
+    "validationType": "positive"
+  },
+  {
+    "testCaseName": "Password with special characters",
+    "description": "Test successful registration with special characters in password",
+    "inputData": {
+      "email": "hirenkachhadiya108@gmail.com",
+      "password": "Hiren@!test"
+    },
+    "shouldSucceed": true,
+    "expectedSuccess": "Registration successful",
+    "validationType": "positive"
+  },
+  {
+    "testCaseName": "Email maximum length",
+    "description": "Test that email field accepts maximum length",
+    "inputData": {
+      "email": "hirenkachhadiya108verylongemailaddress@gmail.com",
+      "password": "Hiren@test"
+    },
+    "shouldSucceed": true,
+    "expectedSuccess": "Registration successful",
+    "validationType": "edge-case"
+  },
+  {
+    "testCaseName": "Password minimum length",
+    "description": "Test that password field accepts minimum length",
+    "inputData": {
+      "email": "hirenkachhadiya108@gmail.com",
+      "password": "H@1"
+    },
+    "shouldSucceed": true,
+    "expectedSuccess": "Registration successful",
+    "validationType": "edge-case"
+  }
+]

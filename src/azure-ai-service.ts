@@ -16,7 +16,7 @@ export class AzureAIService {
   constructor(config: AzureAIConfig) {
     this.client = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
-      baseURL: `process.env.OPENAI_ENDPOINT`,
+      baseURL: process.env.OPENAI_ENDPOINT,
       defaultQuery: { 'api-version': '2024-02-15-preview' },
       defaultHeaders: {
         'api-key': process.env.OPENAI_API_KEY,
@@ -225,6 +225,210 @@ Format as JSON (NO markdown formatting, just pure JSON):
     const urls = actions.map(action => action.url).filter(Boolean);
     const uniqueUrls = [...new Set(urls)];
     return uniqueUrls.join(' → ');
+  }
+
+  // AI-Powered Test Scenario Generation (Data-Driven Testing)
+  async generateTestScenarios(actions: RecordedAction[]): Promise<any[]> {
+    // Extract form fields from input actions
+    const formFields = actions
+      .filter(action => action.type === 'input')
+      .map(action => ({
+        selector: action.selector,
+        name: this.extractFieldName(action.selector || ''),
+        value: action.value,
+        type: this.detectFieldType(action.selector || '', action.value || '')
+      }));
+
+    if (formFields.length === 0) {
+      return [];
+    }
+
+    const prompt = `
+Analyze this registration/form submission and generate comprehensive test scenarios.
+
+Form Fields:
+${formFields.map(f => `- ${f.name} (${f.type}): Example value "${f.value}"`).join('\n')}
+
+Generate 10-12 CRITICAL test scenarios covering:
+
+1. NEGATIVE TESTS (6-7 scenarios):
+   - Blank required fields
+   - Invalid email/phone formats
+   - Spaces in fields
+
+2. POSITIVE TESTS (3-4 scenarios):
+   - Valid complete data
+   - Special characters (if allowed)
+
+3. EDGE CASES (1-2 scenarios):
+   - Boundary values
+   - Maximum lengths (use actual long strings, NOT .repeat() or expressions)
+
+For each scenario, provide:
+- testCaseName: Clear test case name
+- description: What is being tested
+- inputData: Object with field values (MUST be actual string values, NO JavaScript expressions)
+- shouldSucceed: true/false
+- expectedError: Error message (if shouldSucceed is false)
+- expectedSuccess: Success message (if shouldSucceed is true)
+- validationType: "negative", "positive", or "edge-case"
+
+CRITICAL RULES:
+1. Return ONLY a valid JSON array, no markdown formatting
+2. DO NOT use JavaScript expressions like .repeat(), .join(), etc.
+3. Use actual string values only (e.g., "aaaaaaa..." not "a".repeat(10))
+4. All values must be static JSON values, not code
+
+Example format:
+[
+  {
+    "testCaseName": "FirstName is blank",
+    "description": "Test that blank first name shows error",
+    "inputData": {
+      "firstName": "",
+      "lastName": "Doe",
+      "email": "test@example.com",
+      "phone": "1231231231",
+      "password": "password123"
+    },
+    "shouldSucceed": false,
+    "expectedError": "First name is required",
+    "validationType": "negative"
+  },
+  {
+    "testCaseName": "Valid registration",
+    "description": "Test successful registration with valid data",
+    "inputData": {
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "test@example.com",
+      "phone": "1231231231",
+      "password": "password123"
+    },
+    "shouldSucceed": true,
+    "expectedSuccess": "Registration successful",
+    "validationType": "positive"
+  }
+]
+
+Return ONLY a valid JSON array with 10-12 scenarios (MOST CRITICAL test cases only).
+IMPORTANT: Ensure the JSON is complete and valid. DO NOT truncate.`;
+
+    try {
+      const response = await this.client.chat.completions.create({
+        model: this.deploymentName,
+        messages: [
+          {
+            role: 'system',
+            content: 'You are a QA test engineer specializing in validation testing. Generate comprehensive test scenarios covering negative tests, positive tests, and edge cases. Return ONLY valid JSON array with no markdown formatting. IMPORTANT: Use only static JSON values - NO JavaScript expressions, NO .repeat(), NO .join(), NO code. All string values must be actual strings.'
+          },
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.3,
+        max_tokens: 8000  // Increased for 26 scenarios
+      });
+
+      const content = response.choices[0]?.message?.content || '[]';
+      
+      // Clean up markdown formatting if present
+      let cleanContent = content.trim();
+      if (cleanContent.startsWith('```json')) {
+        cleanContent = cleanContent.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (cleanContent.startsWith('```')) {
+        cleanContent = cleanContent.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+      
+      // Check for JavaScript expressions (common AI mistake)
+      if (cleanContent.includes('.repeat(') || cleanContent.includes('.join(') || cleanContent.includes('.map(')) {
+        console.error('❌ AI generated JavaScript code instead of JSON!');
+        console.error('⚠️ Found JavaScript expressions like .repeat(), .join(), etc.');
+        console.error('🔧 This is a prompt issue - AI should generate static values only');
+        throw new Error('AI generated JavaScript expressions in JSON (use static values only)');
+      }
+      
+      try {
+        // Try to fix common JSON issues
+        let fixedContent = cleanContent;
+        
+        // Check if JSON is incomplete (missing closing bracket)
+        const openBrackets = (fixedContent.match(/\[/g) || []).length;
+        const closeBrackets = (fixedContent.match(/\]/g) || []).length;
+        
+        if (openBrackets > closeBrackets) {
+          console.log('⚠️ JSON incomplete, attempting to fix...');
+          // Remove incomplete last object
+          const lastCommaIndex = fixedContent.lastIndexOf(',');
+          if (lastCommaIndex > 0) {
+            fixedContent = fixedContent.substring(0, lastCommaIndex) + '\n]';
+          }
+        }
+        
+        const scenarios = JSON.parse(fixedContent);
+        
+        if (!Array.isArray(scenarios)) {
+          throw new Error('Response is not an array');
+        }
+        
+        if (scenarios.length === 0) {
+          throw new Error('No scenarios generated');
+        }
+        
+        console.log(`✅ AI generated ${scenarios.length} test scenarios`);
+        return scenarios;
+        
+      } catch (parseError) {
+        console.error('❌ JSON parsing failed:', parseError instanceof Error ? parseError.message : String(parseError));
+        console.log('📝 Response length:', cleanContent.length, 'characters');
+        console.log('📝 First 300 chars:', cleanContent.substring(0, 300));
+        console.log('📝 Last 300 chars:', cleanContent.substring(Math.max(0, cleanContent.length - 300)));
+        
+        // Log to help debug
+        console.error('\n⚠️ TROUBLESHOOTING:');
+        console.error('1. Check if max_tokens is sufficient (current: 8000)');
+        console.error('2. Try reducing number of scenarios in prompt');
+        console.error('3. Check Azure OpenAI deployment limits');
+        
+        return [];
+      }
+    } catch (error) {
+      console.error('AI scenario generation error:', error);
+      return [];
+    }
+  }
+
+  // Helper: Extract field name from selector
+  private extractFieldName(selector: string): string {
+    // Try to extract name from id or name attribute
+    const idMatch = selector.match(/#(\w+)/);
+    const nameMatch = selector.match(/\[name="?(\w+)"?\]/);
+    const placeholderMatch = selector.match(/\[placeholder.*?(\w+)/);
+    
+    if (idMatch) return idMatch[1];
+    if (nameMatch) return nameMatch[1];
+    if (placeholderMatch) return placeholderMatch[1];
+    
+    return 'field';
+  }
+
+  // Helper: Detect field type from selector and value
+  private detectFieldType(selector: string, value: string): string {
+    const lowerSelector = selector.toLowerCase();
+    
+    if (lowerSelector.includes('email')) return 'email';
+    if (lowerSelector.includes('phone') || lowerSelector.includes('tel')) return 'phone';
+    if (lowerSelector.includes('password') || lowerSelector.includes('pwd')) return 'password';
+    if (lowerSelector.includes('name')) return 'text';
+    if (lowerSelector.includes('date')) return 'date';
+    if (lowerSelector.includes('number')) return 'number';
+    
+    // Analyze value pattern
+    if (value.includes('@')) return 'email';
+    if (/^\d+$/.test(value)) return 'phone';
+    
+    return 'text';
   }
 
   // AI-Powered Complete Test Generation

@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const actionCount = document.getElementById('actionCount');
   const analyzeBtn = document.getElementById('analyzeWithAI');
   const generateAIBtn = document.getElementById('generateAITest');
+  const generateScenariosBtn = document.getElementById('generateScenarios');
   const optimizeBtn = document.getElementById('optimizeSelectors');
   const aiStatus = document.getElementById('aiStatus');
   const sessionInfo = document.getElementById('sessionInfo');
@@ -23,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function() {
   stopBtn.addEventListener('click', stopRecording);
   analyzeBtn.addEventListener('click', analyzeWithAI);
   generateAIBtn.addEventListener('click', generateAITest);
+  generateScenariosBtn.addEventListener('click', generateScenarios);
   optimizeBtn.addEventListener('click', optimizeSelectors);
 
   async function checkRecordingStatus() {
@@ -108,6 +110,7 @@ document.addEventListener('DOMContentLoaded', function() {
       
       // Enable test generation if we have a session
       generateAIBtn.disabled = !currentSessionId;
+      generateScenariosBtn.disabled = !currentSessionId;
       analyzeBtn.disabled = !currentSessionId;
       optimizeBtn.disabled = true;
       
@@ -209,6 +212,40 @@ document.addEventListener('DOMContentLoaded', function() {
       generateAIBtn.disabled = false;
       generateAIBtn.textContent = '🎭 Generate AI Test';
       alert('AI test generation failed: ' + error.message);
+    }
+  }
+
+  async function generateScenarios() {
+    if (!currentSessionId) {
+      alert('No session to generate scenarios from');
+      return;
+    }
+
+    try {
+      generateScenariosBtn.disabled = true;
+      generateScenariosBtn.textContent = '🤖 AI Generating...';
+      
+      const response = await fetch('http://localhost:3001/api/mcp/generate-scenarios', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: currentSessionId })
+      });
+
+      const result = await response.json();
+      
+      generateScenariosBtn.disabled = false;
+      generateScenariosBtn.textContent = '🤖 Generate Test Scenarios';
+      
+      if (result.success) {
+        showAIInsights('🎉 AI generated test scenarios! Check test-data/ and generated-tests/ folders. Run: npx playwright test *_DataDriven.spec.cjs');
+      } else {
+        alert('Scenario generation failed: ' + result.error);
+      }
+    } catch (error) {
+      console.error('Scenario generation failed:', error);
+      generateScenariosBtn.disabled = false;
+      generateScenariosBtn.textContent = '🤖 Generate Test Scenarios';
+      alert('Scenario generation failed: ' + error.message);
     }
   }
 

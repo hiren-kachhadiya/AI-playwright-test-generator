@@ -124,6 +124,19 @@ class MCPWebSocketBridge {
         res.status(500).json({ success: false, error: error.message });
       }
     });
+
+    this.app.post('/api/mcp/generate-scenarios', async (req, res) => {
+      try {
+        const { sessionId } = req.body;
+        const result = await this.callMCPTool('generate_test_scenarios', { 
+          sessionId,
+          generateDataDrivenTest: true
+        });
+        res.json({ success: true, result });
+      } catch (error: any) {
+        res.status(500).json({ success: false, error: error.message });
+      }
+    });
   }
 
   private async startMCPServer(): Promise<void> {
@@ -315,6 +328,7 @@ class MCPWebSocketBridge {
         console.log('   POST /api/mcp/create-ai-session - Create AI recording session');
         console.log('   POST /api/mcp/record-smart-action - Record action with AI optimization');
         console.log('   POST /api/mcp/generate-ai-test - Generate AI-enhanced test');
+        console.log('   POST /api/mcp/generate-scenarios - 🤖 AI Generate 25+ test scenarios');
         console.log('   GET  /api/mcp/list-sessions - List AI sessions');
         console.log('   GET  /api/health - Health check');
       });
